@@ -29,12 +29,27 @@ internal static class MapDataRegressionChecks
             proof != WikiMapEvidence.QuestFingerprint(questText.Replace("[[Reserve]]", "[[Woods]]")),
             "non-map edits are harmless, but guide and map changes invalidate evidence");
 
+        var legacyMap = TestWikiText("Map:Customs", false, false);
+        var numericMap = legacyMap.Replace("\"markers\":[", """
+            "categories":[
+             {"id":11,"name":"PMC","icon":"File:Interactive map extract icon.png"},
+             {"id":"25","name":"Transit","icon":"File:Interactive map pmc extract.png"},
+             {"id":"30","name":"PMC","icon":"File:Interactive map PMC Spawn icon.png"}],
+            "markers":[{"categoryId":"30","position":[9,9],"popup":{"title":"Not an extract"}},
+            """).Replace("\"exfil_pmc\"", "\"11\"").Replace("\"exfil_transit\"", "25");
+        var legacyEvidence = WikiMapEvidence.Describe(new("Map:Customs", 28, legacyMap));
+        Check(legacyEvidence == WikiMapEvidence.Describe(new("Map:Customs", 28, numericMap)),
+            "numeric category IDs must normalize without counting PMC spawn points as exits");
+
         var catalog = JsonSerializer.Deserialize<ExtractionCatalog>(File.ReadAllText(ExtractionCatalogService.CatalogPath))!;
         ExtractionCatalogService.Validate(catalog);
         Check(catalog.Markers.Count == 37, "Customs 16 + pending RUAF + 4 transits; Lighthouse 12 + 4 transits");
         var ruaf = catalog.Markers.Single(entry => entry.Name.StartsWith("RUAF"));
         Check(ruaf.Status == "review_required" && ruaf.IsVisibleFor(ProfileType.Pve) && !ruaf.IsVisibleFor(ProfileType.Pvp), "unconfirmed RUAF must not leak into PVP");
         Check(catalog.Markers.Any(entry => entry.Map == "Lighthouse" && entry.Name == "Transit to Icebreaker"), "new Lighthouse transit must be included");
+        Check(catalog.Markers.Count(entry => entry.Type == "Transit" && entry.Requirements.Contains("1분")) == 8 &&
+            catalog.Markers.Single(entry => entry.Name == "Transit to Icebreaker").Requirements.Contains("Sudak-Tudak"),
+            "all eight transits must expose the verified Wiki requirements");
         Check(catalog.Markers.Single(entry => entry.Name == "Dorms V-Ex").Requirements.Contains("5000 RUB"), "vehicle extraction price must not be stripped with a Wiki image");
         Check(catalog.Markers.Single(entry => entry.Name == "Boiler Room Basement (Co-op)").Floor == "basement", "basement co-op must retain its floor");
         Check(catalog.Markers.Single(entry => entry.Name == "Road to Military Base V-Ex").PositionErrorMeters > 0, "Wiki-calibrated vehicle position must expose its uncertainty");
@@ -46,6 +61,7 @@ internal static class MapDataRegressionChecks
             using (var connection = new SqliteConnection($"Data Source={temporary}"))
             {
                 connection.Open();
+                CheckPickupRestoration(connection);
                 using (var tx = connection.BeginTransaction())
                 {
                     CuratedQuestDataService.ApplyAsync(connection, tx).GetAwaiter().GetResult();
@@ -133,6 +149,37 @@ internal static class MapDataRegressionChecks
             "unmapped location goals must remain in the map drawer instead of disappearing");
         var packaged = MapDataAuditService.InspectAsync(Path.Combine("TarkovHelper", "Assets", "tarkov_data.db")).GetAwaiter().GetResult();
         Check(!packaged.Issues.Any(issue => issue.Kind == "좌표 형식 확인"), "packaged objective coordinates must be well-formed");
+    }
+
+    private static void CheckPickupRestoration(SqliteConnection connection)
+    {
+        var expected = new[]
+        {
+            ("t2qdAH4PVyLmZEF9vefY3l", "level2"), ("1_CiCHVUoKTcZNKy91kzka", "level2"),
+            ("n71Q1F7xyloRRLwP0OdrlW", "level2"), ("Qwu7uHn9ZDmoK2sXwP_kxV", "level3"),
+            ("xrInjcSTCmHgFrZ79m_NIy", "level2")
+        };
+        using var tx = connection.BeginTransaction();
+        foreach (var (id, _) in expected)
+        {
+            using var clear = new SqliteCommand("UPDATE QuestObjectives SET LocationPoints=NULL,OptionalPoints=NULL WHERE Id=@id", connection, tx);
+            clear.Parameters.AddWithValue("@id", id);
+            if (clear.ExecuteNonQuery() != 1) throw new Exception("Expected original objective ID not found");
+        }
+        CuratedQuestDataService.ApplyAsync(connection, tx, locationsOnly: true).GetAwaiter().GetResult();
+        foreach (var (id, floor) in expected)
+        {
+            using var read = new SqliteCommand("SELECT LocationPoints FROM QuestObjectives WHERE Id=@id", connection, tx);
+            read.Parameters.AddWithValue("@id", id);
+            using var json = JsonDocument.Parse(read.ExecuteScalar() as string ?? throw new Exception($"Pickup pin not restored: {id}"));
+            if (json.RootElement[0].GetProperty("FloorId").GetString() != floor) throw new Exception("Pickup moved to a different floor");
+        }
+        CuratedQuestDataService.SaveEvidenceAsync(connection, tx, "Chemical - Part 2", 999999, "changed guide", default).GetAwaiter().GetResult();
+        using (var clear = new SqliteCommand("UPDATE QuestObjectives SET LocationPoints=NULL WHERE Id='t2qdAH4PVyLmZEF9vefY3l';", connection, tx)) clear.ExecuteNonQuery();
+        CuratedQuestDataService.ApplyAsync(connection, tx, locationsOnly: true).GetAwaiter().GetResult();
+        using var notRestored = new SqliteCommand("SELECT LocationPoints FROM QuestObjectives WHERE Id='t2qdAH4PVyLmZEF9vefY3l';", connection, tx);
+        if (notRestored.ExecuteScalar() != DBNull.Value) throw new Exception("Newer changed guide must block the older pickup overlay");
+        tx.Rollback();
     }
 
     private static string TestWikiText(string title, bool changeTable, bool changeTransit)
