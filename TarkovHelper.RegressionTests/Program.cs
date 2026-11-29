@@ -10,7 +10,7 @@ var failures = new List<string>();
 if (args.Length == 3 && args[0] == "--build-map-evidence")
 {
     var sources = WikiMapEvidence.ReadPages(File.ReadAllText(args[1])).GroupBy(page => page.Title).ToList();
-    if (sources.Count != 10) throw new InvalidDataException("Expected six quest and four map sources.");
+    if (sources.Count != 14) throw new InvalidDataException("Expected ten quest and four map sources.");
     var evidence = sources.ToDictionary(group => group.Key, group =>
     {
         var revisions = group.OrderByDescending(page => page.Revision).Select(WikiMapEvidence.Describe).ToArray();
@@ -26,6 +26,12 @@ if (args.Length == 3 && args[0] == "--build-map-evidence")
 if (args.Length == 2 && args[0] == "--repair-map-locations")
 {
     Console.WriteLine($"Verified location rows applied: {CuratedQuestDataService.RestoreBundledLocationsAsync(args[1]).GetAwaiter().GetResult()}");
+    return 0;
+}
+
+if (args.Length == 2 && args[0] == "--apply-wiki-map-catalog")
+{
+    Console.WriteLine($"Extraction entries imported: {ExtractionCatalogService.ApplyBundledAsync(args[1]).GetAwaiter().GetResult()}");
     return 0;
 }
 

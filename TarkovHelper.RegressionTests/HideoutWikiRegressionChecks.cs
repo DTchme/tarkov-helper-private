@@ -34,6 +34,8 @@ internal static class HideoutWikiRegressionChecks
         try
         {
             File.Copy(Path.Combine("TarkovHelper","Assets","tarkov_data.db"),database);
+            // Isolate the hideout test from the independent bundled map migration.
+            ExtractionCatalogService.ApplyBundledAsync(database).GetAwaiter().GetResult();
             var identities = Rows(database,"SELECT Id,StationId,Level,ItemId,Count FROM HideoutItemRequirements ORDER BY Id");
             var otherData = Fingerprint(database,true);
             using (var connection = new SqliteConnection($"Data Source={database}"))

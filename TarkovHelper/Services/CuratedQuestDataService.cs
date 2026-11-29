@@ -13,7 +13,7 @@ public static class CuratedQuestDataService
         await using var transaction = connection.BeginTransaction();
         await using var state = new SqliteCommand(@"
             CREATE TABLE IF NOT EXISTS MapLocationRepairState (Version INTEGER PRIMARY KEY);
-            INSERT OR IGNORE INTO MapLocationRepairState VALUES (1);", connection, transaction);
+            INSERT OR IGNORE INTO MapLocationRepairState VALUES (2);", connection, transaction);
         if (await state.ExecuteNonQueryAsync(cancellationToken) == 0) return 0;
         var repaired = await ApplyAsync(connection, transaction, cancellationToken, locationsOnly: true);
         await transaction.CommitAsync(cancellationToken);
@@ -30,6 +30,10 @@ public static class CuratedQuestDataService
         new("Make Amends", "Make Amends"),
         new("To the Light - Getting Acquainted", "To the Light - Getting Acquainted"),
         new("Getting Acquainted", "To the Light - Getting Acquainted"),
+        new("Chemical - Part 2", "Chemical - Part 2"),
+        new("Wet Job - Part 4", "Wet Job - Part 4"),
+        new("Wet Job - Part 5", "Wet Job - Part 5"),
+        new("TerraGroup Employee", "TerraGroup Employee"),
         // A stale API can rename the stable Metal Birds identity back to Lend-Lease.
         new("Lend-Lease - Part 1", "Metal Birds")
     };
@@ -139,6 +143,7 @@ public static class CuratedQuestDataService
             : await MetalBirdsQuestPolicy.ApplyAsync(connection, transaction, cancellationToken, eligible);
         changed += await PostmanPatLocationPolicy.ApplyAsync(connection, transaction, cancellationToken, eligible);
         changed += await RevisionReserveLocationPolicy.ApplyAsync(connection, transaction, cancellationToken, eligible);
+        changed += await WikiPickupLocationPolicy.ApplyAsync(connection, transaction, eligible, cancellationToken);
         return changed;
     }
 

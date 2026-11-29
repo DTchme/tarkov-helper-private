@@ -9,7 +9,7 @@ namespace TarkovHelper.Services;
 /// <summary>Compares the part of a Wiki revision that can invalidate map data.</summary>
 internal static partial class WikiMapEvidence
 {
-    internal const string ReviewedAt = "2026-11-11";
+    internal const string ReviewedAt = "2026-11-29";
     internal sealed record Page(string Title, long Revision, string Content);
     internal sealed record Evidence(long Revision, string Fingerprint, string? CalibrationFingerprint);
 
@@ -41,14 +41,16 @@ internal static partial class WikiMapEvidence
             using var doc = JsonDocument.Parse(page.Content);
             var root = doc.RootElement;
             var markers = root.GetProperty("markers").EnumerateArray().ToArray();
+            var categories = ExtractionCategories(root);
             string HashMarkers(Func<string?, bool> match)
             {
                 // Frame changes matter even if the marker's local x/y is unchanged.
                 var frame = new[] { "mapImage", "coordinateOrder", "mapBounds", "origin" }
                     .Select(key => JsonSerializer.Serialize(root.GetProperty(key)));
-                var rows = markers.Where(marker => match(marker.GetProperty("categoryId").GetString()))
-                    .Select(marker => JsonSerializer.Serialize(new[] {
-                        marker.GetProperty("categoryId"), marker.GetProperty("position"), marker.GetProperty("popup") }))
+                var rows = markers.Select(marker => (Marker: marker, Category: categories.GetValueOrDefault(CategoryId(marker.GetProperty("categoryId")))))
+                    .Where(row => match(row.Category))
+                    .Select(row => JsonSerializer.Serialize(new object?[] {
+                        row.Category, row.Marker.GetProperty("position"), row.Marker.GetProperty("popup") }))
                     .OrderBy(value => value, StringComparer.Ordinal).ToArray();
                 if (rows.Length == 0) throw new InvalidDataException($"Wiki 지도 마커 없음: {page.Title}");
                 return Hash(string.Join('\n', frame.Concat(rows)));
@@ -70,6 +72,41 @@ internal static partial class WikiMapEvidence
             ?? throw new InvalidDataException($"Wiki 퀘스트 목표/공략 없음: {page.Title}");
         return new Evidence(page.Revision, fingerprint, null);
     }
+
+    internal static Dictionary<string, string> ExtractionCategories(JsonElement map)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["exfil_pmc"] = "exfil_pmc", ["exfil_scav"] = "exfil_scav", ["exfil_transit"] = "exfil_transit"
+        };
+        if (!map.TryGetProperty("categories", out var items)) return result;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in items.EnumerateArray())
+        {
+            var id = CategoryId(item.GetProperty("id"));
+            if (!seen.Add(id)) throw new InvalidDataException($"Wiki 지도 분류 ID 중복: {id}");
+            // PMC/Scav spawn categories reuse the same labels as extractions.
+            // Use the category's icon and label, not a fixed numeric ID.
+            var name = item.GetProperty("name").GetString()?.Trim().ToLowerInvariant();
+            var icon = item.TryGetProperty("icon", out var value) ? value.GetString()?.Replace('_',' ').Trim().ToLowerInvariant() : null;
+            var category = (name, icon) switch
+            {
+                ("pmc", "file:interactive map extract icon.png") => "exfil_pmc",
+                ("scav", "file:interactive map scav extract.png") => "exfil_scav",
+                ("transit", "file:interactive map pmc extract.png") => "exfil_transit",
+                _ => null
+            };
+            if (category != null) result[id] = category;
+        }
+        return result;
+    }
+
+    private static string CategoryId(JsonElement id) => id.ValueKind switch
+    {
+        JsonValueKind.String => id.GetString()!,
+        JsonValueKind.Number => id.GetRawText(),
+        _ => throw new InvalidDataException("Wiki 지도 분류 ID 형식 미확인")
+    };
 
     internal static string? QuestFingerprint(string wikiText)
     {

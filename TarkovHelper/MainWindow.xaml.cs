@@ -138,6 +138,8 @@ public partial class MainWindow : Window
         {
             try { await CuratedQuestDataService.RestoreBundledLocationsAsync(dbPath); }
             catch (Exception ex) { _log.Error($"Verified quest map repair failed: {ex.Message}"); }
+            try { await ExtractionCatalogService.ApplyBundledAsync(dbPath); }
+            catch (Exception ex) { _log.Error($"Verified extraction catalog import failed: {ex.Message}"); }
         }
 
         // 2. 서비스 리셋 및 초기화
