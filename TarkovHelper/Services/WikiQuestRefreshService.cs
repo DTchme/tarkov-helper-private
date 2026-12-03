@@ -52,10 +52,11 @@ public sealed class WikiQuestRefreshService
 
         var questsTask = FetchParsedPageAsync("Quests", cancellationToken);
         var storyTask = FetchParsedPageAsync("Story chapters", cancellationToken);
-        var revisionsTask = FetchQuestPageRevisionsAsync(cancellationToken);
+        var revisionsTask = FetchQuestPageRevisionsAsync("Quests", MinimumExpectedQuestCount, cancellationToken);
+        var storyRevisionsTask = FetchQuestPageRevisionsAsync("Story chapters", 1, cancellationToken);
         var existingNamesTask = LoadExistingQuestNamesAsync(databasePath, cancellationToken);
         var syncStateTask = LoadKnownRevisionsAsync(databasePath, cancellationToken);
-        await Task.WhenAll(questsTask, storyTask, revisionsTask, existingNamesTask, syncStateTask);
+        await Task.WhenAll(questsTask, storyTask, revisionsTask, storyRevisionsTask, existingNamesTask, syncStateTask);
 
         var parsed = ParseQuestTables(questsTask.Result);
         var rows = parsed.Rows;
@@ -74,7 +75,9 @@ public sealed class WikiQuestRefreshService
         var categoryTitles = revisionsTask.Result
             .Select(page => page.Title)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var storyTitles = storyRevisionsTask.Result.Select(page => page.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var candidatePages = revisionsTask.Result
+            .Concat(storyRevisionsTask.Result.Where(page => !page.Title.Equals("Story chapters", StringComparison.OrdinalIgnoreCase)))
             .Concat(recentPages.Where(page => !categoryTitles.Contains(page.Title)))
             .GroupBy(page => page.Title, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.OrderByDescending(page => page.RevisionId).First())
@@ -84,6 +87,7 @@ public sealed class WikiQuestRefreshService
                            !knownState.Revisions.TryGetValue(page.Title, out var revision) ||
                            revision != page.RevisionId)
             .Where(page =>
+                storyTitles.Contains(page.Title) ||
                 knownState.Revisions.ContainsKey(page.Title) ||
                 activeNames.Contains(NormalizeQuestName(page.Title)) ||
                 page.UpdatedAtUtc >= discoveryCutoff)
@@ -204,7 +208,7 @@ public sealed class WikiQuestRefreshService
     }
 
     private async Task<List<WikiPageRevision>> FetchQuestPageRevisionsAsync(
-        CancellationToken cancellationToken)
+        string category, int minimum, CancellationToken cancellationToken)
     {
         var result = new Dictionary<string, WikiPageRevision>(StringComparer.OrdinalIgnoreCase);
         string? continuation = null;
@@ -212,7 +216,7 @@ public sealed class WikiQuestRefreshService
         do
         {
             var apiUrl = FandomApi +
-                "?action=query&generator=categorymembers&gcmtitle=Category%3AQuests" +
+                "?action=query&generator=categorymembers&gcmtitle=" + Uri.EscapeDataString("Category:" + category) +
                 "&gcmnamespace=0&gcmlimit=max&prop=revisions&rvprop=ids%7Ctimestamp" +
                 "&format=json&formatversion=2" +
                 (string.IsNullOrWhiteSpace(continuation)
@@ -264,10 +268,10 @@ public sealed class WikiQuestRefreshService
         }
         while (!string.IsNullOrWhiteSpace(continuation));
 
-        if (result.Count < MinimumExpectedQuestCount)
+        if (result.Count < minimum)
         {
             throw new InvalidOperationException(
-                $"Official Wiki quest category count is unexpectedly low ({result.Count}).");
+                $"Official Wiki {category} category count is unexpectedly low ({result.Count}).");
         }
 
         return result.Values.OrderBy(page => page.Title, StringComparer.OrdinalIgnoreCase).ToList();

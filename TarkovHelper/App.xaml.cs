@@ -22,6 +22,14 @@ namespace TarkovHelper
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            try { PackagedDataSeed.Ensure(Path.Combine(AppContext.BaseDirectory, "Assets")); }
+            catch (Exception ex)
+            {
+                _log.Error($"Could not initialize bundled data: {ex.Message}");
+                MessageBox.Show($"기본 자료를 준비할 수 없습니다. 설치 폴더를 확인해 주세요.\n{ex.Message}", "Tarkov Helper");
+                Shutdown(1);
+                return;
+            }
             // DB 초기화를 가장 먼저 수행 (SettingsService, ProfileService 등이 안전하게 접근할 수 있도록 보장)
             UserDataDbService.Instance.EnsureInitialized();
 
