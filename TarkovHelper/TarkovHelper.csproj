@@ -7,9 +7,9 @@
     <UseWPF>true</UseWPF>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <!-- Version Info for Auto-Update -->
-    <Version>1.5.44</Version>
-    <AssemblyVersion>1.5.44</AssemblyVersion>
-    <FileVersion>1.5.44</FileVersion>
+    <Version>1.5.45</Version>
+    <AssemblyVersion>1.5.45</AssemblyVersion>
+    <FileVersion>1.5.45</FileVersion>
     <ApplicationIcon>1764579946.ico</ApplicationIcon>
     <!-- AutoUpdater.NET satellite resources: Korean only -->
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
@@ -26,13 +26,13 @@
     <Content Include="Assets\Maps\*.svg" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\tarkov_data.db" ExcludeFromSingleFile="true">
+    <Content Include="Assets\tarkov_data.db" TargetPath="Assets\Seed\tarkov_data.db" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\Icons\*.png" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\db_version.txt" ExcludeFromSingleFile="true">
+    <Content Include="Assets\db_version.txt" TargetPath="Assets\Seed\db_version.txt" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Resource Include="Assets\DB\Icons\*.webp" />
@@ -45,7 +45,10 @@
     <Content Include="Assets\DB\Maps\*.svg" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\DB\Data\*.json" ExcludeFromSingleFile="true">
+    <Content Include="Assets\DB\Data\map_configs.json" TargetPath="Assets\Seed\map_configs.json" ExcludeFromSingleFile="true">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\DB\Data\*.json" Exclude="Assets\DB\Data\map_configs.json" ExcludeFromSingleFile="true">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

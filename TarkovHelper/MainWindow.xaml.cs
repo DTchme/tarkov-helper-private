@@ -136,6 +136,8 @@ public partial class MainWindow : Window
 
         else
         {
+            try { await StoryChapterRecovery.ApplyAsync(dbPath); }
+            catch (Exception ex) { _log.Error($"Story chapter recovery failed: {ex.Message}"); }
             try { await CuratedQuestDataService.RestoreBundledLocationsAsync(dbPath); }
             catch (Exception ex) { _log.Error($"Verified quest map repair failed: {ex.Message}"); }
             try { await ExtractionCatalogService.ApplyBundledAsync(dbPath); }

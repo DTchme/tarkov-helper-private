@@ -6,6 +6,14 @@ using TarkovHelper.Services;
 using TarkovHelper.Services.Map;
 
 var failures = new List<string>();
+if (args.Length == 0) PackagedDataSeed.Ensure(Path.Combine(AppContext.BaseDirectory, "Assets"));
+
+if (args.Length == 2 && args[0] == "--restore-story-chapters")
+{
+    var count = StoryChapterRecovery.ApplyAsync(args[1]).GetAwaiter().GetResult();
+    Console.WriteLine($"Restored story objectives: {count}");
+    return 0;
+}
 
 if (args.Length == 3 && args[0] == "--build-map-evidence")
 {
@@ -1978,6 +1986,7 @@ Run("user database read and write connections use isolated caches", () =>
 });
 
 Run("reviewed map data matching, source guards and extraction regression checks", MapDataRegressionChecks.Run);
+Run("updates preserve the live DB and recover only missing story chapters", StoryRecoveryRegressionChecks.Run);
 Run("Wiki hideout refresh preserves identities and applies profile-specific FIR safely", HideoutWikiRegressionChecks.Run);
 
 if (failures.Count > 0)
