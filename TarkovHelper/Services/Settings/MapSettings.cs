@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TarkovHelper.Models.Map;
 using TarkovHelper.Services.Logging;
 
 namespace TarkovHelper.Services.Settings;
@@ -789,7 +790,7 @@ public class MapSettings
         get
         {
             EnsureLoaded();
-            return _autoCenterEnabled ?? true;
+            return _autoCenterEnabled ?? MapViewDefaults.AutoCenter;
         }
         set
         {
@@ -1150,11 +1151,11 @@ public class MapSettings
         get
         {
             EnsureLoaded();
-            return _lastZoomLevel ?? 1.0;
+            return _lastZoomLevel ?? MapViewDefaults.Zoom;
         }
         set
         {
-            if (Math.Abs((_lastZoomLevel ?? 1.0) - value) > 0.01)
+            if (Math.Abs((_lastZoomLevel ?? MapViewDefaults.Zoom) - value) > 0.01)
             {
                 _lastZoomLevel = value;
                 SaveSetting(KeyMapLastZoomLevel, value.ToString());
@@ -1448,6 +1449,7 @@ public class MapSettings
                 _questPanelVisible = questPanelVisible;
 
             // Tracking
+            _autoCenterEnabled = MapViewDefaults.ReadAutoCenter(_userDataDb.GetSetting(KeyMapAutoCenterEnabled));
             if (bool.TryParse(_userDataDb.GetSetting(KeyMapAutoStartTracking), out var autoStartTracking))
                 _autoStartTracking = autoStartTracking;
 

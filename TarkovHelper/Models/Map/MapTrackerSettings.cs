@@ -135,7 +135,7 @@ public sealed class MapTrackerSettings
     /// <summary>
     /// 플레이어 위치 감지 시 맵 자동 중앙 정렬 여부
     /// </summary>
-    public bool AutoCenterOnPosition { get; set; } = true;
+    public bool AutoCenterOnPosition { get; set; } = MapViewDefaults.AutoCenter;
 
     /// <summary>
     /// 마지막으로 선택한 맵 키 (탭 전환 시 상태 유지용)
@@ -145,7 +145,7 @@ public sealed class MapTrackerSettings
     /// <summary>
     /// 마지막 줌 레벨 (탭 전환 시 상태 유지용)
     /// </summary>
-    public double LastZoomLevel { get; set; } = 1.0;
+    public double LastZoomLevel { get; set; } = MapViewDefaults.Zoom;
 
     /// <summary>
     /// 마지막 맵 X 위치 (탭 전환 시 상태 유지용)

@@ -1986,6 +1986,15 @@ Run("user database read and write connections use isolated caches", () =>
 });
 
 Run("reviewed map data matching, source guards and extraction regression checks", MapDataRegressionChecks.Run);
+Run("main map opens at 50 percent with fixed view unless tracking was selected", () =>
+{
+    var defaults = new TarkovHelper.Models.Map.MapTrackerSettings();
+    Assert(defaults.LastZoomLevel == 0.50 && !defaults.AutoCenterOnPosition,
+        "The main map defaults must be 50 percent and fixed view");
+    Assert(!MapViewDefaults.ReadAutoCenter(null) && !MapViewDefaults.ReadAutoCenter("False") &&
+           !MapViewDefaults.ReadAutoCenter("invalid") && MapViewDefaults.ReadAutoCenter("True"),
+        "Restore an explicit tracking choice without using it as the default");
+});
 Run("updates preserve the live DB and recover only missing story chapters", StoryRecoveryRegressionChecks.Run);
 Run("Wiki hideout refresh preserves identities and applies profile-specific FIR safely", HideoutWikiRegressionChecks.Run);
 
