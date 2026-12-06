@@ -48,7 +48,7 @@ public partial class MapPage : UserControl
     private double _dragStartTranslateY;
 
     // 줌 레벨 프리셋
-    private static readonly double[] ZoomPresets = { 0.25, 0.5, 0.70, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0 };
+    private static readonly double[] ZoomPresets = { 0.25, 0.5, 0.70, 0.75, 1.0, DefaultZoom, 1.25, 1.5, 2.0, 3.0, 4.0 };
 
     // 퀘스트 마커 관련 필드
     private List<TaskObjectiveWithLocation> _currentMapObjectives = new();
