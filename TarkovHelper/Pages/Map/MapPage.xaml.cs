@@ -36,7 +36,7 @@ public partial class MapPage : UserControl
     private readonly LocalizationService _loc = LocalizationService.Instance;
     private readonly OverlayMiniMapService _overlayService = OverlayMiniMapService.Instance;
     private string? _currentMapKey;
-    private const double DefaultZoom = 0.70; // 기본 지도 확대 배율: 기존 100%에서 30% 축소
+    private const double DefaultZoom = MapViewDefaults.Zoom;
     private double _zoomLevel = DefaultZoom;
     private const double MinZoom = 0.1;
     private const double MaxZoom = 5.0;
@@ -78,9 +78,6 @@ public partial class MapPage : UserControl
 
     // EFT 레이드 이벤트 서비스 (자동 맵 전환 및 레이드 감지용)
     private readonly EftRaidEventService _raidEventService = EftRaidEventService.Instance;
-
-    // 맵별 줌 레벨 캐시 (DB 접근 최소화)
-    private readonly Dictionary<string, double> _mapZoomLevelCache = new(StringComparer.OrdinalIgnoreCase);
 
     // 퀘스트 드로어 필터링 옵션
     private string _drawerStatusFilter = "All";
@@ -142,7 +139,7 @@ public partial class MapPage : UserControl
         {
             CmbZoomLevel.Items.Add($"{preset * 100:F0}%");
         }
-        CmbZoomLevel.Text = $"{DefaultZoom * 100:F0}%";
+        SetZoom(DefaultZoom);
     }
 
     /// <summary>
@@ -468,7 +465,7 @@ public partial class MapPage : UserControl
                 }
             }
 
-            // 마지막 맵 복원 시 기본 배율(70%)로 리셋
+            // 마지막 맵 복원 시 기본 배율로 리셋
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 SetZoom(DefaultZoom);
@@ -659,8 +656,11 @@ public partial class MapPage : UserControl
         UpdateCustomMarkersPanelUI(_isCustomMarkersPanelCollapsed);
 
         // 자동 중앙 정렬(고정 뷰) 설정 로드
+        var autoCenter = MapSettings.Instance.AutoCenterEnabled;
         if (ChkFixedView != null)
-            ChkFixedView.IsChecked = !MapSettings.Instance.AutoCenterEnabled;
+            ChkFixedView.IsChecked = !autoCenter;
+        if (_trackerService != null)
+            _trackerService.Settings.AutoCenterOnPosition = autoCenter;
     }
 
     private void LoadMapMarkersSettings()
@@ -974,24 +974,11 @@ public partial class MapPage : UserControl
             if (CmbMapSelect.Items[i] is ComboBoxItem item &&
                 string.Equals(item.Tag as string, mapKey, StringComparison.OrdinalIgnoreCase))
             {
-                // 현재 맵의 줌 레벨 저장 (맵 전환 전에)
-                if (!string.IsNullOrEmpty(_currentMapKey))
-                {
-                    SaveMapZoomLevel(_currentMapKey, _zoomLevel);
-                }
-
                 // Trail 초기화
                 ClearTrailAndMarkers();
 
                 // 맵 선택 변경 (이로 인해 CmbMapSelect_SelectionChanged가 호출됨)
                 CmbMapSelect.SelectedIndex = i;
-
-                // 해당 맵의 저장된 줌 레벨 적용
-                var savedZoom = LoadMapZoomLevel(mapKey);
-                SetZoom(savedZoom);
-
-                // 맵을 중앙으로 이동
-                CenterMapInView();
 
                 var raidTypeStr = raidType == RaidType.PMC ? "PMC" : "SCAV";
                 TxtStatus.Text = $"레이드 시작: {mapKey} ({raidTypeStr})";
@@ -1087,59 +1074,6 @@ public partial class MapPage : UserControl
         PlayerDot.Visibility = Visibility.Collapsed;
         TxtCoordinates.Text = "--";
         TxtLastUpdateTime.Text = "--";
-    }
-
-    /// <summary>
-    /// 특정 맵의 줌 레벨을 DB에 저장합니다.
-    /// </summary>
-    private void SaveMapZoomLevel(string mapKey, double zoomLevel)
-    {
-        _mapZoomLevelCache[mapKey] = zoomLevel;
-
-        // 백그라운드에서 DB에 저장
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                var settingKey = $"map.zoomLevel.{mapKey}";
-                await UserDataDbService.Instance.SetSettingAsync(settingKey, zoomLevel.ToString("F2"));
-            }
-            catch
-            {
-                // 저장 실패 시 무시
-            }
-        });
-    }
-
-    /// <summary>
-    /// 특정 맵의 저장된 줌 레벨을 로드합니다.
-    /// </summary>
-    private double LoadMapZoomLevel(string mapKey)
-    {
-        // 캐시에서 먼저 확인
-        if (_mapZoomLevelCache.TryGetValue(mapKey, out var cachedZoom))
-        {
-            return cachedZoom;
-        }
-
-        // DB에서 로드
-        try
-        {
-            var settingKey = $"map.zoomLevel.{mapKey}";
-            var value = UserDataDbService.Instance.GetSetting(settingKey);
-            if (!string.IsNullOrEmpty(value) && double.TryParse(value, out var zoom))
-            {
-                _mapZoomLevelCache[mapKey] = zoom;
-                return zoom;
-            }
-        }
-        catch
-        {
-            // 로드 실패 시 무시
-        }
-
-        // 저장값이 없으면 기본 70% 배율 사용
-        return DefaultZoom;
     }
 
     #endregion
@@ -1746,7 +1680,7 @@ public partial class MapPage : UserControl
 
     private void BtnResetView_Click(object sender, RoutedEventArgs e)
     {
-        // 기본 지도 배율(70%)로 초기화하고 맵을 중앙에 배치
+        // 기본 지도 배율로 초기화하고 맵을 중앙에 배치
         SetZoom(DefaultZoom);
         CenterMapInView();
     }
