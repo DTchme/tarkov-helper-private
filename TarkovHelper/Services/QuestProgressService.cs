@@ -51,9 +51,7 @@ namespace TarkovHelper.Services
             }
 
             var actualProfile = profileType ?? ProfileService.Instance.CurrentProfile;
-            var tasks = dbService.AllQuests
-                .Where(t => QuestProfileScopeService.IsVisibleForProfile(t, actualProfile))
-                .ToList();
+            var tasks = dbService.VisibleQuests(actualProfile).ToList();
             await InitializeAsync(tasks, actualProfile);
             IsLoadedFromDb = true;
 

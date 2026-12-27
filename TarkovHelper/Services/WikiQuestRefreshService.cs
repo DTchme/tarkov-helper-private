@@ -15,7 +15,7 @@ namespace TarkovHelper.Services;
 /// prerequisite links. Existing structured data is retained only as supplemental
 /// metadata for item IDs, objective types and map coordinates.
 /// </summary>
-public sealed class WikiQuestRefreshService
+public sealed partial class WikiQuestRefreshService
 {
     private const string FandomApi = "https://escapefromtarkov.fandom.com/api.php";
     private const string FandomPageBase = "https://escapefromtarkov.fandom.com/wiki/";
@@ -484,8 +484,13 @@ public sealed class WikiQuestRefreshService
         }
 
         var wikiText = contentElement.GetString() ?? string.Empty;
+        if (Regex.IsMatch(wikiText, @"\{\{\s*Historical[ _]+content\s*[|}]", RegexOptions.IgnoreCase))
+            return null;
         if (!Regex.IsMatch(wikiText, @"\{\{\s*Infobox\s+quest\b", RegexOptions.IgnoreCase))
             return null;
+
+        var reviewed = WinterQuests.FirstOrDefault(q => q.Name == title && q.Revision == revisionId);
+        if (reviewed != null) return ReviewedRow(reviewed);
 
         var traderValue = ExtractInfoboxField(wikiText, "given\\s*by");
         var locationValue = ExtractInfoboxField(wikiText, "location");
@@ -845,7 +850,7 @@ public sealed class WikiQuestRefreshService
         {
             "Ground Zero", "Streets of Tarkov", "Interchange", "Customs", "Factory",
             "Woods", "Shoreline", "Reserve", "Lighthouse", "The Labyrinth", "The Lab",
-            "Terminal", "Icebreaker", "Arena"
+            "Terminal", "Icebreaker", "End of the Line", "Arena"
         };
         return string.Join(", ", known.Where(map => text.Contains(map, StringComparison.OrdinalIgnoreCase)));
     }
@@ -1005,6 +1010,7 @@ public sealed class WikiQuestRefreshService
                     cancellationToken);
             }
 
+            await EnsureWinterItemsAsync(connection, tx, updatedAt, cancellationToken);
             var itemCatalog = await LoadItemCatalogAsync(connection, tx, cancellationToken);
 
             // Pass 2: an individual Wiki page is authoritative for visible objectives
@@ -1067,6 +1073,7 @@ public sealed class WikiQuestRefreshService
             // Wiki objective text is authoritative, but coordinates are supplemental data.
             // Restore curated Wiki locations after every overlay so missing or stale markers
             // cannot survive objective matching or be restored by an older API source.
+            await ApplyWinterAsync(connection, tx, cancellationToken);
             await CuratedQuestDataService.ApplyAsync(connection, tx, cancellationToken);
 
             await tx.CommitAsync(cancellationToken);
@@ -1270,7 +1277,8 @@ public sealed class WikiQuestRefreshService
                 usedIds,
                 cancellationToken);
 
-            var explicitMap = ObjectiveMetadataMatcher.InferMap(rawObjective);
+            var reviewed = row.ReviewedGoals?[sort];
+            var explicitMap = reviewed == null ? ObjectiveMetadataMatcher.InferMap(rawObjective) : reviewed.Map ?? row.Map;
             if (metadata != null && explicitMap != null && !string.IsNullOrWhiteSpace(metadata.MapName) &&
                 !TarkovHelper.Models.Map.MapConfig.SplitMapExpression(metadata.MapName)
                     .Any(map => TarkovHelper.Models.Map.MapConfig.MapNamesMatch(map, explicitMap)))
@@ -1303,7 +1311,7 @@ public sealed class WikiQuestRefreshService
             insert.Parameters.AddWithValue("@id", objectiveId);
             insert.Parameters.AddWithValue("@questId", questId);
             insert.Parameters.AddWithValue("@sort", sort);
-            var inferredType = InferObjectiveType(rawObjective);
+            var inferredType = reviewed?.Type ?? InferObjectiveType(rawObjective);
             insert.Parameters.AddWithValue(
                 "@type",
                 inferredType != "Custom"
@@ -1314,7 +1322,7 @@ public sealed class WikiQuestRefreshService
             AddNullable(
                 insert,
                 "@targetCount",
-                WikiQuestMetadataParser.ParseObjectiveCount(rawObjective) ?? metadata?.TargetCount);
+                reviewed != null ? reviewed.Count : WikiQuestMetadataParser.ParseObjectiveCount(rawObjective) ?? metadata?.TargetCount);
             AddNullable(insert, "@itemId", metadata?.ItemId);
             AddNullable(insert, "@itemName", metadata?.ItemName);
             var requiresFir = metadata?.RequiresFir == true ||
@@ -1649,6 +1657,9 @@ public sealed class WikiQuestRefreshService
     private static string NormalizeQuestName(string value)
     {
         value = WebUtility.HtmlDecode(value ?? string.Empty).Trim().ToLowerInvariant();
+        const string prefix = "[untar control] ";
+        if (value.StartsWith(prefix, StringComparison.Ordinal) && value != prefix + "in and out")
+            value = value[prefix.Length..];
         return Regex.Replace(value, @"[^a-z0-9]+", string.Empty);
     }
 
@@ -1693,7 +1704,8 @@ public sealed class WikiQuestRefreshService
         bool PrerequisitesResolved = true,
         int? MinimumLevel = null,
         List<string>? UnverifiedRequirements = null,
-        string? LocationFingerprint = null)
+        string? LocationFingerprint = null,
+        WinterGoal[]? ReviewedGoals = null)
     {
         public IReadOnlyList<string> PreviousQuestNames =>
             Previous is null ? Array.Empty<string>() : Previous;

@@ -196,7 +196,7 @@ public sealed class IntegratedItemService
         var itemLookup = _itemDb.GetItemLookup();
 
         // 1. 퀘스트 아이템 요구사항 수집
-        foreach (var quest in _questDb.AllQuests)
+        foreach (var quest in _questDb.VisibleQuests(ProfileService.Instance.CurrentProfile))
         {
             if (quest.RequiredItems == null) continue;
 

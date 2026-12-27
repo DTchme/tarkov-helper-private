@@ -1,0 +1,44 @@
+<Window x:Class="TarkovHelper.Windows.WinterBalanceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tarkov Helper · 1.4 아이템 변경" Width="660" MinWidth="580" Height="650"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource BackgroundDarkBrush}">
+    <DockPanel Margin="22,18">
+        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Content="닫기"
+                IsCancel="True" Padding="20,5" Margin="0,12,0,0"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="UNTAR Control   /   탄약 변경" FontSize="19" FontWeight="Bold" Foreground="#E4BD59"/>
+                <TextBlock Margin="0,6,0,16" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                           Text="1.4.0.0 기준  ·  이전 → 패치 후  ·  단일 수치는 동일하거나 신규입니다."/>
+                <UniformGrid Columns="4" Margin="6,0,6,7">
+                    <TextBlock Text="탄종"/>
+                    <TextBlock Text="피해량" TextAlignment="Center"/>
+                    <TextBlock Text="관통력" TextAlignment="Center"/>
+                    <TextBlock Text="방어구 피해 (%)" TextAlignment="Center"/>
+                </UniformGrid>
+                <ItemsControl x:Name="Ammo" Background="{StaticResource BackgroundMediumBrush}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="6,6" BorderThickness="0,0,0,1" BorderBrush="{StaticResource BorderBrush}">
+                                <UniformGrid Columns="4">
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Damage}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding Penetration}" Foreground="#8AD9CA" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding ArmorDamage}" TextAlignment="Center"/>
+                                </UniformGrid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                           Text="방어구 피해는 탄약의 피해 계수입니다. 관통 확률이나 실제 차감 내구도가 아닙니다."/>
+                <TextBlock Text="방탄판과 크리스마스트리" FontWeight="Bold" Foreground="#E4BD59" Margin="0,18,0,6"/>
+                <TextBlock TextWrapping="Wrap" Text="기존 몸통 방탄판의 등급·내구도·재질 변경은 확인되지 않았습니다. 헬멧용 SLAAP (Tan)은 5등급·내구도 30 그대로, 무게가 1.3 → 0.385 kg으로 줄었습니다."/>
+                <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Text="트리 설치: 발전기 1단계, 빨강·은색·보라 장식 각 1개 (FIR).&#x0a;SPRTN Elaphros 제작: 은색 3개, 보라 1개, SHYSHKA 2개, 40분. 별도 퀘스트 완료 조건이 있습니다."/>
+                <TextBlock Margin="0,12,0,0" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                           Text="출처: English Wiki · Ballistics / Hideout, Tarkov Changes · 1.4.0.0.49581"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

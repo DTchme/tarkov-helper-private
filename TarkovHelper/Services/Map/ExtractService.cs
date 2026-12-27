@@ -169,9 +169,21 @@ public sealed class ExtractService
             Top = null,
             Bottom = null,
             FloorId = marker.FloorId,
-            DetailsTooltip = marker.ExtractionDetails?.ToTooltip() ?? marker.Name,
+            DetailsTooltip = TooltipFor(marker, ProfileService.Instance.CurrentProfile),
             RequiresReview = marker.ExtractionDetails?.Status == "review_required"
         };
+    }
+
+    internal static string TooltipFor(MapMarker marker, ProfileType profile)
+    {
+        var baseline = marker.ExtractionDetails?.ToTooltip() ?? marker.Name;
+        if (profile != ProfileType.SeasonalPvp || !marker.IsExtraction) return baseline;
+        if (marker.Name.Contains("V-Ex", StringComparison.OrdinalIgnoreCase) ||
+            marker.Name.Contains("Vehicle", StringComparison.OrdinalIgnoreCase))
+            return $"{marker.Name}\n시즌 2 · 차량 탈출은 유로(EUR) 결제, 펜스 평판 상승 없음.\n요금과 이용 조건은 레이드에서 확인하세요.";
+        return marker.MapKey is "Customs" or "GroundZero" or "Interchange" or "Lighthouse" or "Shoreline" or "StreetsOfTarkov" or "Woods"
+            ? "시즌 2 · 일부 탈출구는 UNTAR 적대 여부·시간·인원·기술·장비에 따라 제한됩니다.\n일반 모드 참고 정보:\n" + baseline
+            : baseline;
     }
 
     private static bool IsVisible(MapMarker marker) =>

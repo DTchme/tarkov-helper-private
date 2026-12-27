@@ -205,6 +205,12 @@ public sealed class DatabaseUpdateService : IDisposable
                 $"은신처 {hideout.Stations}종/{hideout.Levels}단계 확인, 요구 항목 수정 {hideout.Updated}, 추가 {hideout.Added}, 삭제 {hideout.Removed}");
             if (hideout.UnregisteredStations.Count > 0) warnings.Add("신규 은신처 시설은 ID 확인 필요: " + string.Join(", ", hideout.UnregisteredStations));
         });
+        if (WinterHideout.InWinterWindow(DateTimeOffset.UtcNow))
+            await Source("크리스마스트리", async () =>
+            {
+                changed |= await WinterHideout.RefreshAsync(databasePath, client);
+                notes.Add("크리스마스트리 운영 여부 확인");
+            });
         await Source("퀘스트", async () =>
         {
             var wiki = await new WikiQuestRefreshService(client).RefreshAsync(databasePath);

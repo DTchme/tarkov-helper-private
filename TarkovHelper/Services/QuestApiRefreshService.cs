@@ -918,6 +918,7 @@ public sealed class QuestApiRefreshService
             }
 
             // Apply curated English Wiki locations before committing the refresh.
+            await WikiQuestRefreshService.ApplyWinterAsync(connection, transaction, cancellationToken);
             await CuratedQuestDataService.ApplyAsync(connection, transaction, cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);

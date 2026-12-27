@@ -131,6 +131,8 @@ public sealed class ItemDbService
             }
 
             var items = await LoadItemsFromDbAsync(connection);
+            foreach (var ornament in WinterHideout.OrnamentItems())
+                if (!items.Any(item => item.Id == ornament.Id)) items.Add(ornament);
 
             // 새 딕셔너리 빌드 (기존 데이터 유지하면서)
             var newItemsById = new Dictionary<string, TarkovItem>(StringComparer.OrdinalIgnoreCase);
