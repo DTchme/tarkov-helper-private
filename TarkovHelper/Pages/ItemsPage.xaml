@@ -198,15 +198,18 @@
                 </Grid.RowDefinitions>
 
                 <!-- Search Box Row -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="1.4 탄약·방탄판" Padding="12,4" Margin="8,0,0,0"
+                        Click="ShowWinterBalance" ToolTip="시즌 2 변경 전후 수치와 크리스마스트리 제작 정보"/>
                 <TextBox x:Name="TxtSearch" Grid.Row="0"
-                         TextChanged="TxtSearch_TextChanged"
-                         Margin="0,0,0,8">
+                         TextChanged="TxtSearch_TextChanged">
                     <TextBox.Style>
                         <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                             <Setter Property="Tag" Value="아이템 검색..."/>
                         </Style>
                     </TextBox.Style>
                 </TextBox>
+                </DockPanel>
 
                 <!-- Filter Toggles Row -->
                 <WrapPanel Grid.Row="1" Orientation="Horizontal">

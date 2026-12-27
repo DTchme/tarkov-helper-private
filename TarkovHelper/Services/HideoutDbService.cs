@@ -126,6 +126,8 @@ public sealed class HideoutDbService
 
             // 2. 레벨 정보 로드
             await LoadLevelsAsync(connection, stationLookup);
+            if (await TableExistsAsync(connection, "AppSettings"))
+                await WinterHideout.AddTreeAsync(connection, stations, DateTimeOffset.UtcNow);
 
             // 새 딕셔너리 빌드 (기존 데이터 유지하면서)
             var newStationsById = new Dictionary<string, HideoutModule>(StringComparer.OrdinalIgnoreCase);

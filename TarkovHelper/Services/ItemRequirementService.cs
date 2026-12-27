@@ -29,7 +29,7 @@ namespace TarkovHelper.Services
             {
                 await questDbService.LoadQuestsAsync();
             }
-            _tasks = questDbService.AllQuests.ToList();
+            _tasks = questDbService.VisibleQuests(ProfileService.Instance.CurrentProfile).ToList();
 
             // Load items from DB
             var itemDbService = ItemDbService.Instance;

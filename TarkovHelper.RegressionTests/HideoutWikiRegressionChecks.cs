@@ -107,7 +107,12 @@ internal static class HideoutWikiRegressionChecks
             {
                 profileField.SetValue(profile,current);
                 Check(loader.LoadStationsAsync().GetAwaiter().GetResult(),"production hideout loader must load refreshed data");
-                var requiredFir = loader.AllStations.SelectMany(station => station.Levels).SelectMany(level => level.ItemRequirements).Count(item => item.FoundInRaid);
+                var requiredFir = loader.AllStations.Where(station => station.Id != WinterHideout.TreeId)
+                    .SelectMany(station => station.Levels).SelectMany(level => level.ItemRequirements).Count(item => item.FoundInRaid);
+                var ornaments = loader.AllStations.Where(s => s.Id == WinterHideout.TreeId)
+                    .SelectMany(s => s.Levels).SelectMany(l => l.ItemRequirements).ToList();
+                Check(ornaments.Count == (WinterHideout.InWinterWindow(DateTimeOffset.UtcNow) ? 3 : 0) &&
+                    ornaments.All(i => i.FoundInRaid && i.Count == 1), "event FIR is independent of permanent station rules");
                 var seasonActive = !HideoutWikiParser.RequiresFir(true,current,JsonSerializer.Deserialize<HideoutWikiSnapshot>(File.ReadAllText(HideoutWikiRefreshService.SnapshotPath))!.SeasonRule,DateTimeOffset.UtcNow);
                 Check(requiredFir == (seasonActive ? 0 : 76),"profile switches must affect displayed FIR only, not stored base rules");
                 typeof(HideoutProgressService).GetField("_allModules",progressFields)!.SetValue(progress,loader.AllStations.ToList());
@@ -117,7 +122,7 @@ internal static class HideoutWikiRegressionChecks
                 var count = items.Values.Sum(item => item.HideoutCount);
                 total ??= count;
                 Check(total == count && progress.GetCurrentLevel("workbench") == 1,"profile policy and live rebind must preserve quantities and built levels");
-                Check(!seasonActive || items.Values.All(item => item.HideoutFIRCount == 0),"seasonal aggregated item requirements must not retain stale FIR quantities");
+                Check(!seasonActive || items.Values.Sum(item => item.HideoutFIRCount) == ornaments.Count,"seasonal aggregated item requirements must not retain stale FIR quantities");
             }
         }
         finally

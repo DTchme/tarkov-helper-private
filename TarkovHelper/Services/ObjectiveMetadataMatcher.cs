@@ -8,7 +8,7 @@ public sealed record ObjectiveMetadataCandidate(string Description, string Type,
 /// <summary>Conservative identity matching; uncertain goals do not inherit IDs or coordinates.</summary>
 public static class ObjectiveMetadataMatcher
 {
-    private const string MapPattern = "Streets of Tarkov|Ground Zero|The Labyrinth|The Lab|Customs|Factory|Interchange|Lighthouse|Reserve|Shoreline|Woods|Icebreaker|Terminal";
+    private const string MapPattern = "Streets of Tarkov|Ground Zero|The Labyrinth|The Lab|Customs|Factory|Interchange|Lighthouse|Reserve|Shoreline|Woods|Icebreaker|Terminal|End of the Line";
 
     public static int FindMatch(string translated, string original, IReadOnlyList<ObjectiveMetadataCandidate> candidates)
     {
@@ -54,7 +54,7 @@ public static class ObjectiveMetadataMatcher
     private static string CanonicalMap(string value) => value.ToLowerInvariant() switch
     {
         "streets of tarkov" => "StreetsOfTarkov", "ground zero" => "GroundZero",
-        "the lab" => "The Lab", "the labyrinth" => "The Labyrinth",
+        "the lab" => "The Lab", "the labyrinth" => "The Labyrinth", "end of the line" => "End of the Line",
         _ => char.ToUpperInvariant(value[0]) + value[1..].ToLowerInvariant()
     };
 

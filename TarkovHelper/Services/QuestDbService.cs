@@ -58,6 +58,8 @@ public sealed class QuestDbService
     /// 모든 퀘스트 반환
     /// </summary>
     public IReadOnlyList<TarkovTask> AllQuests => _allQuests;
+    public IEnumerable<TarkovTask> VisibleQuests(ProfileType profile) =>
+        _allQuests.Where(task => QuestProfileScopeService.IsVisibleForProfile(task, profile));
 
     /// <summary>
     /// ID로 퀘스트 조회
@@ -101,6 +103,9 @@ public sealed class QuestDbService
 
             // 1. 기본 퀘스트 정보 로드
             var quests = await LoadBaseQuestsAsync(connection);
+            if (await TableExistsAsync(connection, "AppSettings") &&
+                !await WinterHideout.IsEnabledAsync(connection, DateTimeOffset.UtcNow))
+                quests.RemoveAll(quest => quest.Name == WikiQuestRefreshService.Dinner);
             var questLookup = quests.ToDictionary(q => q.Ids?.FirstOrDefault() ?? "", q => q, StringComparer.OrdinalIgnoreCase);
 
             // Wiki-specific metadata and explicit game-log identity aliases are

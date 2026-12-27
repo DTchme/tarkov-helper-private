@@ -32,7 +32,7 @@ namespace TarkovHelper.Services
             {
                 await questDbService.LoadQuestsAsync();
             }
-            _tasks = questDbService.AllQuests.ToList();
+            _tasks = questDbService.VisibleQuests(ProfileService.Instance.CurrentProfile).ToList();
             BuildLookup();
         }
 

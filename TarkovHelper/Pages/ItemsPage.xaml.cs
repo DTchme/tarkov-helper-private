@@ -26,6 +26,9 @@ namespace TarkovHelper.Pages
         private string? _pendingItemSelection = null;
 
 
+        private void ShowWinterBalance(object sender, RoutedEventArgs e) =>
+            new Windows.WinterBalanceWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+
         public ItemsPage()
         {
             InitializeComponent();
