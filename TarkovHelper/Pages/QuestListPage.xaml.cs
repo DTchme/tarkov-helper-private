@@ -557,7 +557,7 @@ namespace TarkovHelper.Pages
                     var matchName = vm.Task.Name?.ToLowerInvariant().Contains(searchText) == true;
                     var matchKo = vm.Task.NameKo?.ToLowerInvariant().Contains(searchText) == true;
 
-                    if (!matchName && !matchKo)
+                    if (!matchName && !matchKo && !CurrentQuestTitles.MatchesFormerTitle(vm.Task, searchText))
                         return false;
                 }
 

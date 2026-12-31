@@ -64,9 +64,9 @@ public sealed class ExtractService
     /// <returns>탈출구 목록</returns>
     public List<MapExtract> GetExtractsForMap(string mapKey)
     {
-        var extractions = _markerService.GetExtractionsForMap(mapKey);
-        var transits = _markerService.GetTransitsForMap(mapKey);
-        return extractions.Concat(transits).Where(IsVisible).Select(ConvertToMapExtract).ToList();
+        return PveMapUpdate.ForMap(mapKey, _markerService.GetMarkersForMap(mapKey), ProfileService.Instance.CurrentProfile)
+            .Where(m => m.IsExtraction || m.Type == MarkerType.Transit)
+            .Where(IsVisible).Select(ConvertToMapExtract).ToList();
     }
 
     /// <summary>
@@ -108,8 +108,7 @@ public sealed class ExtractService
     /// </summary>
     public List<MapExtract> GetPmcExtractsForMap(string mapKey)
     {
-        var markers = _markerService.GetMarkersForMapByType(mapKey, MarkerType.PmcExtraction);
-        return markers.Where(IsVisible).Select(ConvertToMapExtract).ToList();
+        return GetExtractsForMap(mapKey).Where(m => m.Faction == ExtractFaction.Pmc).ToList();
     }
 
     /// <summary>
@@ -117,8 +116,7 @@ public sealed class ExtractService
     /// </summary>
     public List<MapExtract> GetScavExtractsForMap(string mapKey)
     {
-        var markers = _markerService.GetMarkersForMapByType(mapKey, MarkerType.ScavExtraction);
-        return markers.Where(IsVisible).Select(ConvertToMapExtract).ToList();
+        return GetExtractsForMap(mapKey).Where(m => m.Faction == ExtractFaction.Scav).ToList();
     }
 
     /// <summary>
@@ -126,8 +124,7 @@ public sealed class ExtractService
     /// </summary>
     public List<MapExtract> GetSharedExtractsForMap(string mapKey)
     {
-        var markers = _markerService.GetMarkersForMapByType(mapKey, MarkerType.SharedExtraction);
-        return markers.Where(IsVisible).Select(ConvertToMapExtract).ToList();
+        return GetExtractsForMap(mapKey).Where(m => m.Faction == ExtractFaction.Shared).ToList();
     }
 
     /// <summary>
@@ -144,7 +141,7 @@ public sealed class ExtractService
     /// </summary>
     public List<MapExtract> GetAllExtracts()
     {
-        return _markerService.AllMarkers
+        return PveMapUpdate.All(_markerService.AllMarkers, ProfileService.Instance.CurrentProfile)
             .Where(m => m.IsExtraction && IsVisible(m))
             .Select(ConvertToMapExtract)
             .ToList();

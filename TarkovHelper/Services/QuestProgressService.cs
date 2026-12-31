@@ -1097,29 +1097,18 @@ namespace TarkovHelper.Services
         /// </summary>
         public void ResetQuest(TarkovTask task)
         {
-            var taskId = task.Ids?.FirstOrDefault();
-            var taskKey = taskId ?? task.NormalizedName;
-
-            if (string.IsNullOrEmpty(taskKey)) return;
-
-            // Remove by both Id and NormalizedName for clean migration
-            _questProgress.Remove(taskKey);
-            if (!string.IsNullOrEmpty(task.NormalizedName) && task.NormalizedName != taskKey)
-            {
-                _questProgress.Remove(task.NormalizedName);
-            }
+            var keys = new HashSet<string>(task.Ids ?? [], StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(task.NormalizedName)) keys.Add(task.NormalizedName);
+            var profile = _loadedProfile;
+            foreach (var key in keys) _questProgress.Remove(key);
 
             // Fire-and-forget async delete - don't block UI
             _ = Task.Run(async () =>
             {
                 try
                 {
-                    await _userDataDb.DeleteQuestProgressAsync(taskId ?? taskKey);
-                    // Also delete by NormalizedName for clean migration
-                    if (!string.IsNullOrEmpty(task.NormalizedName) && task.NormalizedName != taskKey)
-                    {
-                        await _userDataDb.DeleteQuestProgressAsync(task.NormalizedName);
-                    }
+                    foreach (var key in keys)
+                        await _userDataDb.DeleteQuestProgressAsync(key, profile);
                 }
                 catch (Exception ex)
                 {
@@ -1346,18 +1335,7 @@ namespace TarkovHelper.Services
                 var actualProfileType = profileType ?? ProfileService.Instance.CurrentProfile;
                 var dbProgress = await LoadProgressRecordsFromDbAsync(actualProfileType);
 
-                _questProgress.Clear();
-                foreach (var record in dbProgress)
-                {
-                    // The stable ID preserves state across quest renames. Keep the saved name too
-                    // so older callers that still use normalized names remain compatible.
-                    _questProgress[record.Id] = record.Status;
-                    if (!string.IsNullOrEmpty(record.NormalizedName))
-                        _questProgress[record.NormalizedName] = record.Status;
-
-                    System.Diagnostics.Debug.WriteLine(
-                        $"[QuestProgressService] Loaded progress: {record.Id}/{record.NormalizedName} = {record.Status}");
-                }
+                _questProgress = ProjectProgress(dbProgress, _tasksById);
 
                 System.Diagnostics.Debug.WriteLine($"[QuestProgressService] Loaded {dbProgress.Count} quest progress records from DB");
             }
@@ -1366,6 +1344,24 @@ namespace TarkovHelper.Services
                 System.Diagnostics.Debug.WriteLine($"[QuestProgressService] Failed to load progress from DB: {ex.Message}");
                 _questProgress.Clear();
             }
+        }
+
+        // An old structured row and its Wiki successor may both have progress.
+        // Fold oldest to newest without rewriting either saved record.
+        internal static Dictionary<string, QuestStatus> ProjectProgress(
+            IEnumerable<(string Id, string? NormalizedName, QuestStatus Status)> records,
+            IReadOnlyDictionary<string, TarkovTask> byId)
+        {
+            var progress = new Dictionary<string, QuestStatus>();
+            foreach (var record in records)
+            {
+                byId.TryGetValue(record.Id, out var task);
+                var id = task?.Ids?.FirstOrDefault() ?? record.Id;
+                var name = task?.NormalizedName ?? record.NormalizedName;
+                progress[id] = record.Status;
+                if (!string.IsNullOrEmpty(name)) progress[name] = record.Status;
+            }
+            return progress;
         }
 
         private async Task<List<(string Id, string? NormalizedName, QuestStatus Status)>>
@@ -1382,7 +1378,8 @@ namespace TarkovHelper.Services
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
             command.CommandText =
-                "SELECT Id, NormalizedName, Status FROM QuestProgress WHERE ProfileType = @profileType";
+                "SELECT Id, NormalizedName, Status FROM QuestProgress WHERE ProfileType = @profileType " +
+                "ORDER BY julianday(UpdatedAt), UpdatedAt, Id";
             command.Parameters.AddWithValue("@profileType", (int)profileType);
             await using var reader = await command.ExecuteReaderAsync();
 

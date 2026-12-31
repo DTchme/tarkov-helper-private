@@ -66,7 +66,7 @@ public sealed class QuestObjectiveService
     public List<TaskObjectiveWithLocation> GetObjectivesForMap(string mapKey, MapConfig mapConfig)
     {
         var objectives = _objectiveService.GetObjectivesForMap(mapKey, mapConfig);
-        return objectives.Select(o => ConvertToTaskObjective(o, mapConfig)).ToList();
+        return objectives.Where(IsCurrentRow).Select(o => ConvertToTaskObjective(o, mapConfig)).ToList();
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public sealed class QuestObjectiveService
     /// </summary>
     public List<TaskObjectiveWithLocation> GetAllObjectives()
     {
-        return _objectiveService.AllObjectives
+        return _objectiveService.AllObjectives.Where(IsCurrentRow)
             .Select(o => ConvertToTaskObjective(o, null))
             .ToList();
     }
@@ -86,7 +86,7 @@ public sealed class QuestObjectiveService
     {
         var result = new Dictionary<string, List<TaskObjectiveWithLocation>>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var objective in _objectiveService.AllObjectives)
+        foreach (var objective in _objectiveService.AllObjectives.Where(IsCurrentRow))
         {
             var mapName = objective.EffectiveMapName ?? "Unknown";
             var converted = ConvertToTaskObjective(objective, null);
@@ -165,6 +165,10 @@ public sealed class QuestObjectiveService
     /// <summary>
     /// QuestObjective를 TaskObjectiveWithLocation으로 변환합니다.
     /// </summary>
+    private static bool IsCurrentRow(QuestObjective obj) =>
+        QuestDbService.Instance.GetQuestById(obj.QuestId)?.Ids?.FirstOrDefault() is not string primary ||
+        primary.Equals(obj.QuestId, StringComparison.OrdinalIgnoreCase);
+
     private static TaskObjectiveWithLocation ConvertToTaskObjective(QuestObjective obj, MapConfig? mapConfig)
     {
         // QuestDbService에서 정확한 NormalizedName 조회
@@ -179,8 +183,8 @@ public sealed class QuestObjectiveService
             Type = ConvertObjectiveType(obj.ObjectiveType),
             QuestId = obj.QuestId,
             TaskNormalizedName = taskNormalizedName,
-            TaskName = obj.QuestName,
-            TaskNameKo = obj.QuestNameKo,
+            TaskName = quest?.Name ?? obj.QuestName,
+            TaskNameKo = quest == null ? obj.QuestNameKo : quest.NameKo,
             LocationNeedsReview = obj.LocationNeedsReview,
             Locations = new List<QuestObjectiveLocation>(),
             ApplicableMapNames = MapConfig.SplitMapExpression(obj.EffectiveMapName)

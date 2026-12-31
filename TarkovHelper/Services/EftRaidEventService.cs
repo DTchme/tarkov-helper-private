@@ -155,6 +155,12 @@ public sealed class EftRaidEventService : IDisposable
 
         // Labyrinth (key: Labyrinth)
         { "labyrinth", "Labyrinth" },
+        { "end_of_line", "EndOfTheLine" },
+        { "end_of_line_preset", "EndOfTheLine" },
+        { "endoftheline", "EndOfTheLine" },
+        { "endofline", "EndOfTheLine" },
+        { "icebreaker", "Icebreaker" },
+        { "icebreaker_preset", "Icebreaker" },
         { "labyrinth_preset", "Labyrinth" },
     };
 

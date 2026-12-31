@@ -32,6 +32,8 @@ public sealed class QuestDbService
     /// </summary>
     public event EventHandler? DataRefreshed;
 
+    internal QuestDbService(string databasePath) => _databasePath = databasePath;
+
     private QuestDbService()
     {
         _databasePath = DatabaseUpdateService.Instance.DatabasePath;
@@ -112,9 +114,14 @@ public sealed class QuestDbService
             // optional for backwards compatibility with older packaged databases.
             await LoadWikiQuestMetadataAsync(connection, questLookup);
             await LoadQuestIdentityAliasesAsync(connection, questLookup);
+            CurrentQuestTitles.Apply(quests);
+            questLookup = quests.ToDictionary(q => q.Ids!.First(), StringComparer.OrdinalIgnoreCase);
+            var references = quests.SelectMany(q => q.Ids!.Select(id => (id, q)))
+                .GroupBy(pair => pair.id, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First().q, StringComparer.OrdinalIgnoreCase);
 
             // 2. 선행 퀘스트 요구사항 로드
-            await LoadQuestRequirementsAsync(connection, questLookup);
+            await LoadQuestRequirementsAsync(connection, questLookup, references);
 
             // 3. 퀘스트 목표 로드
             await LoadQuestObjectivesAsync(connection, questLookup);
@@ -123,7 +130,7 @@ public sealed class QuestDbService
             await LoadQuestRequiredItemsAsync(connection, questLookup);
 
             // 5. 대체 퀘스트 로드
-            await LoadOptionalQuestsAsync(connection, questLookup);
+            await LoadOptionalQuestsAsync(connection, questLookup, references);
 
             // 6. LeadsTo 역참조 구축
             BuildLeadsToReferences(quests);
@@ -393,7 +400,8 @@ public sealed class QuestDbService
     /// <summary>
     /// 선행 퀘스트 요구사항 로드
     /// </summary>
-    private async Task<bool> LoadQuestRequirementsAsync(SqliteConnection connection, Dictionary<string, TarkovTask> questLookup)
+    private async Task<bool> LoadQuestRequirementsAsync(SqliteConnection connection, Dictionary<string, TarkovTask> questLookup,
+        Dictionary<string, TarkovTask> references)
     {
         if (!await TableExistsAsync(connection, "QuestRequirements"))
             return false;
@@ -417,8 +425,9 @@ public sealed class QuestDbService
                 continue;
 
             // 선행 퀘스트의 NormalizedName 찾기
-            if (!questLookup.TryGetValue(requiredQuestId, out var requiredQuest))
+            if (!references.TryGetValue(requiredQuestId, out var requiredQuest) || requiredQuest == quest)
                 continue;
+            requiredQuestId = requiredQuest.Ids![0];
 
             var requiredNormalizedName = requiredQuest.NormalizedName;
             if (string.IsNullOrEmpty(requiredNormalizedName))
@@ -537,7 +546,8 @@ public sealed class QuestDbService
     /// <summary>
     /// 대체 퀘스트 로드
     /// </summary>
-    private async Task<bool> LoadOptionalQuestsAsync(SqliteConnection connection, Dictionary<string, TarkovTask> questLookup)
+    private async Task<bool> LoadOptionalQuestsAsync(SqliteConnection connection, Dictionary<string, TarkovTask> questLookup,
+        Dictionary<string, TarkovTask> references)
     {
         if (!await TableExistsAsync(connection, "OptionalQuests"))
             return false;
@@ -557,7 +567,7 @@ public sealed class QuestDbService
             if (!questLookup.TryGetValue(questId, out var quest))
                 continue;
 
-            if (!questLookup.TryGetValue(alternativeQuestId, out var altQuest))
+            if (!references.TryGetValue(alternativeQuestId, out var altQuest) || altQuest == quest)
                 continue;
 
             var altNormalizedName = altQuest.NormalizedName;

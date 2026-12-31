@@ -415,6 +415,7 @@ public sealed class MapTrackerService : IDisposable
             }
         }
 
+        settings.Maps = MapConfigList.WithAdditionalMaps(settings.Maps);
         return settings;
     }
 

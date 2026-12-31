@@ -57,7 +57,8 @@ public static class QuestProfileScopeService
         "Bad Santa", "Party Preparations", "Fairy Tale Showdown", "To the Tree!", "Disrupting the Party",
         "Home Comfort", "Stop the Fight!", "Cold Start", "Come by the Fire", "Knuckle Sandwich",
         "Self-Employed", "Stay Frosty", "Skiing with Skier", "A Small Celebration", "Kolotun",
-        "In and Out" // Old mortar event, NOT the identically named UNTAR task.
+        "In and Out", "In and Out (2024)", "Illegal Logging", "Illegal Logging (2024)",
+        "Cheer Up (2024)", "Holiday Beyond the Means (2024)"
     };
 
     private static bool HasMarker(TarkovTask task, string marker) =>
@@ -65,7 +66,7 @@ public static class QuestProfileScopeService
             value?.Replace('-', ' ').Replace('_', ' ').Contains(marker, StringComparison.OrdinalIgnoreCase) == true);
 
     private static bool IsUntar(TarkovTask task) =>
-        task.Ids?.Any(UntarIds.Contains) == true || HasMarker(task, "UNTAR Control") ||
+        task.Ids?.Any(UntarIds.Contains) == true || HasMarker(task, "UNTAR Control") || task.Name == "In and Out (2026)" ||
         (Untar.ContainsKey(task.Name) && !task.Name.Equals("In and Out", StringComparison.OrdinalIgnoreCase));
 
     private static bool IsKord(TarkovTask task) => Kord.Contains(task.Name) || HasMarker(task, "KORD BREACH");

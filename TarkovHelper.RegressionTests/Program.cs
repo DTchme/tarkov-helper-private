@@ -6,6 +6,11 @@ using TarkovHelper.Services;
 using TarkovHelper.Services.Map;
 
 var failures = new List<string>();
+if (args.Length == 2 && args[0] == "--check-pve-update")
+{
+    PveUpdateChecks.CheckDatabase(args[1]);
+    return 0;
+}
 if (args.Length == 2 && args[0] == "--apply-winter")
 {
     Console.WriteLine($"Winter quests added: {WikiQuestRefreshService.ApplyWinterAsync(args[1]).GetAwaiter().GetResult()}");
@@ -2003,6 +2008,7 @@ Run("main map opens at 30 percent with fixed view unless tracking was selected",
 Run("updates preserve the live DB and recover only missing story chapters", StoryRecoveryRegressionChecks.Run);
 Run("Wiki hideout refresh preserves identities and applies profile-specific FIR safely", HideoutWikiRegressionChecks.Run);
 Run("UNTAR scopes, winter Wiki seed and temporary Christmas requirements", WinterRegressionChecks.Run);
+Run("current quest titles, PvE maps and profile-specific exits", PveUpdateChecks.Run);
 
 if (failures.Count > 0)
 {
