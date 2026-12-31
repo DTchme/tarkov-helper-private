@@ -172,6 +172,12 @@ namespace TarkovHelper.Services
 
             // Labyrinth (if available)
             { "labyrinth", "Labyrinth" },
+            { "end_of_line", "EndOfTheLine" },
+            { "end_of_line_preset", "EndOfTheLine" },
+            { "endoftheline", "EndOfTheLine" },
+            { "endofline", "EndOfTheLine" },
+            { "icebreaker", "Icebreaker" },
+            { "icebreaker_preset", "Icebreaker" },
             { "thelabyrinth", "Labyrinth" },
             { "labyrinth_preset", "Labyrinth" },
         };

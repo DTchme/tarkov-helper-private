@@ -272,7 +272,7 @@ public sealed class QuestApiRefreshService
                 PropertyNameCaseInsensitive = true
             });
             if (root?.Maps.Count > 0)
-                return root.Maps;
+                return MapConfigList.WithAdditionalMaps(root.Maps);
         }
 
         throw new FileNotFoundException("map_configs.json을 찾을 수 없습니다.");
@@ -1168,6 +1168,8 @@ public sealed class QuestApiRefreshService
         var value = description.ToLowerInvariant();
         if (value.Contains("ground zero")) return "GroundZero";
         if (value.Contains("streets of tarkov")) return "StreetsOfTarkov";
+        if (value.Contains("end of the line")) return "EndOfTheLine";
+        if (value.Contains("icebreaker")) return "Icebreaker";
         if (value.Contains("the lab") || value.Contains("laboratory")) return "Labs";
         if (value.Contains("customs")) return "Customs";
         if (value.Contains("factory")) return "Factory";
@@ -1188,6 +1190,8 @@ public sealed class QuestApiRefreshService
         if (string.IsNullOrWhiteSpace(source)) return null;
 
         if (source.Contains("custom")) return "Customs";
+        if (source is "end-of-the-line" or "end of the line" or "end_of_line" or "end-of-line") return "EndOfTheLine";
+        if (source.Contains("icebreaker")) return "Icebreaker";
         if (source.Contains("factory")) return "Factory";
         if (source.Contains("ground-zero") || source.Contains("ground zero")) return "GroundZero";
         if (source.Contains("interchange")) return "Interchange";

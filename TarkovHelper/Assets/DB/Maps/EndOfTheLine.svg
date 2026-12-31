@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="3600" viewBox="0 0 3600 3600">
+<rect x="0" y="0" width="3600" height="3600" rx="0" fill="#101c25"/>
+<rect x="120" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="300" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="480" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="660" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="840" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1020" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1200" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1380" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1560" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1740" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="1920" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="2100" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="2280" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="2460" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="2640" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="2820" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="3000" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="3180" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="3360" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="3540" y="204" width="2" height="3150" rx="0" fill="#233541"/>
+<rect x="90" y="360" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="540" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="720" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="900" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1080" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1260" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1440" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1620" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1800" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="1980" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="2160" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="2340" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="2520" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="2700" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="2880" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="3060" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="90" y="3240" width="3420" height="2" rx="0" fill="#233541"/>
+<rect x="0" y="0" width="3600" height="200" rx="0" fill="#182933"/>
+<rect x="96" y="72" width="12" height="65" rx="0" fill="#e6c179"/>
+<text x="143" y="132" font-family="Malgun Gothic" font-size="64" font-weight="bold" fill="#eaf1ed">END OF THE LINE    /    NODE–3</text>
+<text x="2915" y="122" font-family="Malgun Gothic" font-size="41" font-weight="bold" fill="#9fb8c4">위치 약도   ·   전 층 겹쳐 보기</text>
+<rect x="98" y="258" width="180" height="7" rx="0" fill="#78ded0"/>
+<text x="304" y="276" font-family="Malgun Gothic" font-size="39" font-weight="bold" fill="#78ded0">20 m</text>
+<text x="2885" y="276" font-family="Malgun Gothic" font-size="36" font-weight="bold" fill="#9fb8c4">표시된 높이 = 게임 Y 좌표 (m)</text>
+<circle cx="2466" cy="1755" r="205" fill="#1c3341"/>
+<circle cx="1260" cy="1431" r="310" fill="#1c3341"/>
+<circle cx="1584" cy="3006" r="176" fill="#1c3341"/>
+<circle cx="1719" cy="1314" r="126" fill="#1c3341"/>
+<circle cx="1521" cy="1107" r="120" fill="#1c3341"/>
+<circle cx="590" cy="1031" r="13" fill="#78ded0"/>
+<circle cx="611" cy="1027" r="13" fill="#78ded0"/>
+<circle cx="1316" cy="535" r="13" fill="#78ded0"/>
+<circle cx="1374" cy="1640" r="8" fill="#76909e"/>
+<circle cx="1140" cy="3061" r="8" fill="#76909e"/>
+<circle cx="2480" cy="1853" r="13" fill="#78ded0"/>
+<circle cx="666" cy="1424" r="13" fill="#78ded0"/>
+<circle cx="1069" cy="1302" r="8" fill="#76909e"/>
+<circle cx="1113" cy="1421" r="8" fill="#76909e"/>
+<circle cx="1135" cy="1488" r="8" fill="#76909e"/>
+<circle cx="1299" cy="534" r="13" fill="#78ded0"/>
+<circle cx="630" cy="1045" r="13" fill="#78ded0"/>
+<circle cx="1291" cy="525" r="13" fill="#78ded0"/>
+<circle cx="638" cy="1412" r="13" fill="#78ded0"/>
+<circle cx="1260" cy="2064" r="13" fill="#78ded0"/>
+<circle cx="1289" cy="1002" r="8" fill="#76909e"/>
+<circle cx="1332" cy="1346" r="8" fill="#76909e"/>
+<circle cx="1158" cy="1276" r="8" fill="#76909e"/>
+<circle cx="1746" cy="426" r="13" fill="#78ded0"/>
+<circle cx="631" cy="1031" r="13" fill="#78ded0"/>
+<circle cx="957" cy="1792" r="13" fill="#78ded0"/>
+<circle cx="1288" cy="1861" r="8" fill="#76909e"/>
+<circle cx="1988" cy="2676" r="8" fill="#76909e"/>
+<circle cx="1249" cy="1285" r="8" fill="#76909e"/>
+<circle cx="3052" cy="1004" r="13" fill="#78ded0"/>
+<circle cx="1605" cy="1350" r="8" fill="#76909e"/>
+<circle cx="1124" cy="1425" r="8" fill="#76909e"/>
+<circle cx="1147" cy="1195" r="8" fill="#76909e"/>
+<circle cx="1202" cy="1456" r="8" fill="#76909e"/>
+<circle cx="1289" cy="2057" r="13" fill="#78ded0"/>
+<circle cx="1040" cy="1627" r="8" fill="#76909e"/>
+<circle cx="1635" cy="1913" r="8" fill="#76909e"/>
+<circle cx="830" cy="1885" r="13" fill="#78ded0"/>
+<circle cx="1075" cy="1355" r="8" fill="#76909e"/>
+<circle cx="2253" cy="1455" r="8" fill="#76909e"/>
+<circle cx="1200" cy="1443" r="8" fill="#76909e"/>
+<circle cx="2485" cy="1877" r="13" fill="#78ded0"/>
+<circle cx="640" cy="1429" r="13" fill="#78ded0"/>
+<circle cx="1343" cy="1355" r="8" fill="#76909e"/>
+<circle cx="1336" cy="749" r="8" fill="#76909e"/>
+<circle cx="1259" cy="2041" r="13" fill="#78ded0"/>
+<circle cx="1737" cy="433" r="13" fill="#78ded0"/>
+<circle cx="841" cy="1874" r="13" fill="#78ded0"/>
+<circle cx="1329" cy="1670" r="8" fill="#76909e"/>
+<circle cx="1177" cy="1682" r="8" fill="#76909e"/>
+<circle cx="590" cy="1044" r="13" fill="#78ded0"/>
+<circle cx="663" cy="1442" r="13" fill="#78ded0"/>
+<circle cx="1243" cy="1345" r="8" fill="#76909e"/>
+<circle cx="1383" cy="1511" r="8" fill="#76909e"/>
+<circle cx="3044" cy="1013" r="13" fill="#78ded0"/>
+<circle cx="1549" cy="1080" r="8" fill="#76909e"/>
+<circle cx="939" cy="1849" r="13" fill="#78ded0"/>
+<circle cx="1301" cy="1191" r="8" fill="#76909e"/>
+<circle cx="1337" cy="1426" r="8" fill="#76909e"/>
+<circle cx="1280" cy="2039" r="13" fill="#78ded0"/>
+<circle cx="1078" cy="1443" r="8" fill="#76909e"/>
+<circle cx="1615" cy="1688" r="8" fill="#76909e"/>
+<circle cx="1378" cy="1246" r="8" fill="#76909e"/>
+<circle cx="1042" cy="1614" r="8" fill="#76909e"/>
+<circle cx="1745" cy="445" r="13" fill="#78ded0"/>
+<circle cx="2457" cy="1858" r="13" fill="#78ded0"/>
+<circle cx="1018" cy="1322" r="8" fill="#76909e"/>
+<circle cx="1377" cy="1350" r="8" fill="#76909e"/>
+<circle cx="2473" cy="1871" r="13" fill="#78ded0"/>
+<circle cx="664" cy="1411" r="13" fill="#78ded0"/>
+<circle cx="1096" cy="1733" r="8" fill="#76909e"/>
+<circle cx="1025" cy="1689" r="8" fill="#76909e"/>
+<circle cx="1761" cy="420" r="13" fill="#78ded0"/>
+<circle cx="1850" cy="1322" r="8" fill="#76909e"/>
+<circle cx="2489" cy="1865" r="13" fill="#78ded0"/>
+<circle cx="3019" cy="997" r="13" fill="#78ded0"/>
+<circle cx="3035" cy="996" r="13" fill="#78ded0"/>
+<circle cx="1007" cy="1557" r="8" fill="#76909e"/>
+<circle cx="1307" cy="526" r="13" fill="#78ded0"/>
+<circle cx="1743" cy="412" r="13" fill="#78ded0"/>
+<circle cx="2287" cy="881" r="8" fill="#76909e"/>
+<circle cx="1012" cy="3205" r="8" fill="#76909e"/>
+<circle cx="1155" cy="1148" r="8" fill="#76909e"/>
+<circle cx="1382" cy="1209" r="8" fill="#76909e"/>
+<circle cx="1169" cy="1546" r="8" fill="#76909e"/>
+<circle cx="1206" cy="1553" r="8" fill="#76909e"/>
+<circle cx="1278" cy="1736" r="8" fill="#76909e"/>
+<circle cx="1302" cy="2014" r="13" fill="#78ded0"/>
+<circle cx="1089" cy="1886" r="8" fill="#76909e"/>
+<circle cx="1259" cy="1094" r="8" fill="#76909e"/>
+<circle cx="1041" cy="1329" r="8" fill="#76909e"/>
+<circle cx="1298" cy="518" r="13" fill="#78ded0"/>
+<circle cx="1341" cy="1449" r="8" fill="#76909e"/>
+<circle cx="1052" cy="1549" r="8" fill="#76909e"/>
+<circle cx="1718" cy="1313" r="8" fill="#76909e"/>
+<circle cx="1726" cy="3200" r="8" fill="#76909e"/>
+<circle cx="1167" cy="1175" r="8" fill="#76909e"/>
+<circle cx="1987" cy="2907" r="8" fill="#76909e"/>
+<circle cx="3007" cy="1009" r="13" fill="#78ded0"/>
+<circle cx="1355" cy="1273" r="8" fill="#76909e"/>
+<circle cx="1282" cy="1558" r="8" fill="#76909e"/>
+<circle cx="949" cy="1808" r="13" fill="#78ded0"/>
+<rect x="1101" y="1272" width="16" height="16" rx="2" fill="#e6c179"/>
+<path d="M1286 1425 L1115 979 H1055" fill="none" stroke="#e6c179" stroke-width="3"/>
+<circle cx="1286" cy="1425" r="10" fill="#e6c179"/>
+<text x="565" y="967" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#e6c179">중앙 계단 사다리</text>
+<text x="565" y="1025" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y +26.5   ·   Povodyr’s map</text>
+<path d="M1261 1604 L966 1941 H906" fill="none" stroke="#78ded0" stroke-width="3"/>
+<circle cx="1261" cy="1604" r="10" fill="#78ded0"/>
+<text x="416" y="1929" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#78ded0">삼림 이동</text>
+<text x="416" y="1987" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y +26.4   ·   시작 1분 후</text>
+<path d="M2471 1752 L2714 1976 H2774" fill="none" stroke="#e6c179" stroke-width="3"/>
+<circle cx="2471" cy="1752" r="10" fill="#e6c179"/>
+<text x="2800" y="1964" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#e6c179">침수 지하실</text>
+<text x="2800" y="2022" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y −30.7   ·   배수 후 배낭 해제</text>
+<path d="M1719 1314 L2074 1102 H2134" fill="none" stroke="#9fb8c4" stroke-width="3"/>
+<circle cx="1719" cy="1314" r="10" fill="#9fb8c4"/>
+<text x="2160" y="1090" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#9fb8c4">차고 사다리 부근</text>
+<text x="2160" y="1148" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y −21 부근</text>
+<path d="M1109 1280 L1404 670 H1464" fill="none" stroke="#9fb8c4" stroke-width="3"/>
+<circle cx="1109" cy="1280" r="10" fill="#9fb8c4"/>
+<text x="1490" y="658" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#9fb8c4">잠긴 문</text>
+<text x="1490" y="716" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y +26.6   ·   상층</text>
+<path d="M1575 3006 L1954 3022 H2014" fill="none" stroke="#9fb8c4" stroke-width="3"/>
+<circle cx="1575" cy="3006" r="10" fill="#9fb8c4"/>
+<text x="2040" y="3010" font-family="Malgun Gothic" font-size="45" font-weight="bold" fill="#9fb8c4">차량 기지 구역</text>
+<text x="2040" y="3068" font-family="Malgun Gothic" font-size="33" font-weight="bold" fill="#eaf1ed">Y −27 부근</text>
+<rect x="2040" y="2385" width="1300" height="326" rx="22" fill="#192e3b"/>
+<text x="2100" y="2483" font-family="Malgun Gothic" font-size="48" font-weight="bold" fill="#e6c179">배수  /  FLOODED BASEMENT</text>
+<text x="2100" y="2568" font-family="Malgun Gothic" font-size="42" font-weight="bold" fill="#eaf1ed">기차역 관제실에서 수위를 낮추세요.</text>
+<text x="2100" y="2637" font-family="Malgun Gothic" font-size="42" font-weight="bold" fill="#eaf1ed">트럭 물류 구역 모퉁이 → 작은 터널 → 계단 아래</text>
+<rect x="160" y="2515" width="1140" height="432" rx="22" fill="#192e3b"/>
+<text x="228" y="2610" font-family="Malgun Gothic" font-size="47" font-weight="bold" fill="#e6c179">진입  /  THE GUIDING HAND</text>
+<text x="228" y="2704" font-family="Malgun Gothic" font-size="39" font-weight="bold" fill="#eaf1ed">In Beast’s Skin 이후 삼림 두 곳에서 이동</text>
+<text x="228" y="2781" font-family="Malgun Gothic" font-size="39" font-weight="bold" fill="#eaf1ed">Invitation 이후 터널 지도로 직접 입장</text>
+<text x="228" y="2868" font-family="Malgun Gothic" font-size="39" font-weight="bold" fill="#9fb8c4">이 지역은 보험 회수 불가</text>
+<rect x="0" y="3380" width="3600" height="220" rx="0" fill="#182933"/>
+<circle cx="115" cy="3460" r="13" fill="#78ded0"/>
+<text x="151" y="3475" font-family="Malgun Gothic" font-size="36" font-weight="bold" fill="#78ded0">플레이어 시작 지점</text>
+<rect x="586" y="3447" width="24" height="24" rx="0" fill="#e6c179"/>
+<text x="635" y="3475" font-family="Malgun Gothic" font-size="36" font-weight="bold" fill="#e6c179">잠긴 문</text>
+<circle cx="895" cy="3460" r="9" fill="#76909e"/>
+<text x="922" y="3475" font-family="Malgun Gothic" font-size="36" font-weight="bold" fill="#9fb8c4">활동 위치</text>
+<text x="105" y="3551" font-family="Malgun Gothic" font-size="35" font-weight="bold" fill="#9fb8c4">실측 좌표 기준 약도  /  연결선은 위치 안내용이며 실제 이동 경로나 벽이 아닙니다.</text>
+</svg>

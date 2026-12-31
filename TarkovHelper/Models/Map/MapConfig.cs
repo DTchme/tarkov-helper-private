@@ -9,6 +9,26 @@ public sealed class MapConfigList
 {
     [JsonPropertyName("maps")]
     public List<MapConfig> Maps { get; set; } = new();
+
+    // Add maps to pre-existing installs without overwriting local calibration.
+    internal static List<MapConfig> WithAdditionalMaps(List<MapConfig> maps)
+    {
+        if (!maps.Any(m => m.MatchesMapName("End of the Line") || m.MatchesMapName("End_of_line")))
+            maps.Add(new MapConfig
+            {
+                Key = "EndOfTheLine", DisplayName = "End of the Line · 약도", SvgFileName = "EndOfTheLine.svg",
+                Aliases = ["End of the Line", "end-of-the-line", "End_of_line", "EndOfLine", "End of Line", "End_of_line_preset"],
+                ImageWidth = 3600, ImageHeight = 3600, PlayerMarkerTransform = [-9, 0, 0, 9, 1350, 1260]
+            });
+        if (!maps.Any(m => m.MatchesMapName("Icebreaker")))
+            maps.Add(new MapConfig
+            {
+                Key = "Icebreaker", DisplayName = "Icebreaker · 약도", SvgFileName = "Icebreaker.svg",
+                Aliases = ["icebreaker_preset", "쇄빙선"],
+                ImageWidth = 2400, ImageHeight = 3600, PlayerMarkerTransform = [-18, 0, 0, 18, 1200, 1800]
+            });
+        return maps;
+    }
 }
 
 /// <summary>
@@ -337,6 +357,7 @@ public sealed class MapConfig
         {
             "thelab" or "lab" => "labs",
             "streetsoftarkov" => "streets",
+            "endofline" => "endoftheline",
             _ => normalized
         };
     }
