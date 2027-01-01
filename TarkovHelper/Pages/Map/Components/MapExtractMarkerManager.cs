@@ -33,7 +33,7 @@ public class MapExtractMarkerManager
     private double _zoomLevel = 1.0;
     private bool _showExtractMarkers = true;
     private bool _showPmcExtracts = true;
-    private bool _showScavExtracts = true;
+    private bool _showScavExtracts = MapViewDefaults.ShowScavExtracts;
     private bool _showTransitExtracts = true;
     private double _extractNameTextSize = 10.0;
 

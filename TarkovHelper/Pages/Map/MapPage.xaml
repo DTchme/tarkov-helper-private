@@ -809,7 +809,7 @@
 
                         <CheckBox x:Name="ChkShowScavExtracts" Content="Scav 탈출구"
                                   Foreground="#FF9800" FontWeight="SemiBold"
-                                  Margin="0,0,0,6" IsChecked="True"
+                                  Margin="0,0,0,6" IsChecked="False"
                                   Checked="ChkExtractFilter_Changed"
                                   Unchecked="ChkExtractFilter_Changed"/>
 

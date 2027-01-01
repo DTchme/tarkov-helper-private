@@ -95,7 +95,7 @@ public sealed class MapTrackerSettings
     /// <summary>
     /// Scav 탈출구 표시 여부
     /// </summary>
-    public bool ShowScavExtracts { get; set; } = true;
+    public bool ShowScavExtracts { get; set; } = MapViewDefaults.ShowScavExtracts;
 
     /// <summary>
     /// Transit 마커 표시 여부
