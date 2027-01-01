@@ -238,7 +238,7 @@ public class MapSettings
         get
         {
             EnsureLoaded();
-            return _showScavExtracts ?? true;
+            return _showScavExtracts ?? MapViewDefaults.ShowScavExtracts;
         }
         set
         {

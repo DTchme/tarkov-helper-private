@@ -1996,6 +1996,20 @@ Run("user database read and write connections use isolated caches", () =>
 });
 
 Run("reviewed map data matching, source guards and extraction regression checks", MapDataRegressionChecks.Run);
+Run("SCAV exits default off and automatic raid filters do not replace user preferences", () =>
+{
+    var defaults = new MapTrackerSettings();
+    Assert(defaults.ShowPmcExtracts && !defaults.ShowScavExtracts && defaults.ShowTransitExtracts,
+        "Default to PMC and transit exits without SCAV-only markers");
+    Assert(MapViewDefaults.ExtractsForRaid(RaidType.Unknown, defaults.ShowPmcExtracts, defaults.ShowScavExtracts) == (true, false),
+        "Unidentified raid must not force SCAV exits on");
+    Assert(MapViewDefaults.ExtractsForRaid(RaidType.PMC, false, true) == (true, false) &&
+           MapViewDefaults.ExtractsForRaid(RaidType.Scav, true, false) == (false, true),
+        "Keep temporary filters for identified PMC and SCAV raids");
+    Assert(MapViewDefaults.ExtractsForRaid(RaidType.Unknown, false, true) == (false, true) &&
+           MapViewDefaults.ExtractsForRaid(RaidType.Unknown, true, true) == (true, true),
+        "Restore explicit saved filters outside raids");
+});
 Run("main map opens at 30 percent with fixed view unless tracking was selected", () =>
 {
     var defaults = new TarkovHelper.Models.Map.MapTrackerSettings();

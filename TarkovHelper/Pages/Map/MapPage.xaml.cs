@@ -61,7 +61,7 @@ public partial class MapPage : UserControl
     private readonly ExtractService _extractService = ExtractService.Instance;
     private bool _showExtractMarkers = true;
     private bool _showPmcExtracts = true;
-    private bool _showScavExtracts = true;
+    private bool _showScavExtracts = MapViewDefaults.ShowScavExtracts;
     private bool _showTransitExtracts = true;
     private double _extractNameTextSize = 10.0;
     private bool _hideCompletedObjectives = true;
@@ -955,6 +955,7 @@ public partial class MapPage : UserControl
             return;
 
         var raidType = e.RaidInfo?.RaidType ?? RaidType.Unknown;
+        var raidTypeStr = raidType switch { RaidType.PMC => "PMC", RaidType.Scav => "SCAV", _ => "진영 미확인" };
 
         // PMC/SCAV에 따른 Extraction 자동 스위칭
         ApplyRaidTypeExtracts(raidType);
@@ -963,7 +964,6 @@ public partial class MapPage : UserControl
         if (string.Equals(_currentMapKey, mapKey, StringComparison.OrdinalIgnoreCase))
         {
             ClearTrailAndMarkers();
-            var raidTypeStr = raidType == RaidType.PMC ? "PMC" : "SCAV";
             TxtStatus.Text = $"레이드 시작: {mapKey} ({raidTypeStr})";
             return;
         }
@@ -980,7 +980,6 @@ public partial class MapPage : UserControl
                 // 맵 선택 변경 (이로 인해 CmbMapSelect_SelectionChanged가 호출됨)
                 CmbMapSelect.SelectedIndex = i;
 
-                var raidTypeStr = raidType == RaidType.PMC ? "PMC" : "SCAV";
                 TxtStatus.Text = $"레이드 시작: {mapKey} ({raidTypeStr})";
                 break;
             }
@@ -990,28 +989,14 @@ public partial class MapPage : UserControl
     /// <summary>
     /// RaidType에 따라 Extraction 표시를 자동으로 스위칭합니다.
     /// PMC: PMC Extracts + Shared 표시, SCAV Extracts 숨김
-    /// SCAV: SCAV Extracts 표시, PMC Extracts 숨김 (Shared는 PMC 설정을 따름)
+    /// SCAV: SCAV Extracts + Shared 표시. 진영 미확인 또는 레이드 종료 시 저장한 설정 사용.
     /// </summary>
     private async void ApplyRaidTypeExtracts(RaidType raidType)
     {
-        bool showPmc, showScav;
-
-        switch (raidType)
-        {
-            case RaidType.PMC:
-                showPmc = true;
-                showScav = false;
-                break;
-            case RaidType.Scav:
-                showPmc = false;
-                showScav = true;
-                break;
-            default:
-                // Unknown인 경우 둘 다 표시
-                showPmc = true;
-                showScav = true;
-                break;
-        }
+        var settings = SettingsService.Instance;
+        var (showPmc, showScav) = MapViewDefaults.ExtractsForRaid(
+            raidType, settings.MapShowPmcExtracts, settings.MapShowScavExtracts);
+        if (_showPmcExtracts == showPmc && _showScavExtracts == showScav) return;
 
         // 내부 상태 업데이트
         _showPmcExtracts = showPmc;
@@ -1056,6 +1041,7 @@ public partial class MapPage : UserControl
     private void HandleRaidEnded(EftRaidEventArgs e)
     {
         ClearTrailAndMarkers();
+        ApplyRaidTypeExtracts(RaidType.Unknown);
 
         var mapKey = e.RaidInfo?.MapKey ?? _currentMapKey;
         var duration = e.RaidInfo?.Duration;
@@ -2917,7 +2903,7 @@ public partial class MapPage : UserControl
         {
             ExtractFaction.Pmc => _showPmcExtracts,
             ExtractFaction.Scav => _showScavExtracts,
-            ExtractFaction.Shared => _showPmcExtracts, // Shared도 PMC 필터 사용
+            ExtractFaction.Shared => _showPmcExtracts || _showScavExtracts,
             ExtractFaction.Transit => _showTransitExtracts,
             _ => true
         };
@@ -3061,20 +3047,20 @@ public partial class MapPage : UserControl
 
     private async void ChkExtractFilter_Changed(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded) return;
+        if (!IsLoaded || _isInitializing) return;
 
         try
         {
             var ct = GetNewCancellationToken();
             _showPmcExtracts = ChkShowPmcExtracts?.IsChecked ?? true;
-            _showScavExtracts = ChkShowScavExtracts?.IsChecked ?? true;
+            _showScavExtracts = ChkShowScavExtracts?.IsChecked ?? MapViewDefaults.ShowScavExtracts;
             _showTransitExtracts = ChkShowTransitExtracts?.IsChecked ?? true;
 
-            // DB에 저장
+            // 레이드 자동 전환으로 바뀐 다른 필터까지 저장하지 않는다.
             var settingsService = SettingsService.Instance;
-            settingsService.MapShowPmcExtracts = _showPmcExtracts;
-            settingsService.MapShowScavExtracts = _showScavExtracts;
-            settingsService.MapShowTransits = _showTransitExtracts;
+            if (sender == ChkShowPmcExtracts) settingsService.MapShowPmcExtracts = _showPmcExtracts;
+            else if (sender == ChkShowScavExtracts) settingsService.MapShowScavExtracts = _showScavExtracts;
+            else if (sender == ChkShowTransitExtracts) settingsService.MapShowTransits = _showTransitExtracts;
 
             // 마커 새로고침
             await RefreshExtractMarkers(ct);
